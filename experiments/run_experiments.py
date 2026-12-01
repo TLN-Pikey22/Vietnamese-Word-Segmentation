@@ -1,10 +1,25 @@
 
 import pandas as pd
+import sys
+from pathlib import Path
 from sklearn.model_selection import train_test_split
 
+
+# Xác định thư mục gốc của dự án
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+# Thêm thư mục src để Python tìm thấy các module
+SRC_PATH = PROJECT_ROOT / "src"
+sys.path.insert(0, str(SRC_PATH))
+
+# Import các thuật toán
 from fmm import fmm
 from bmm import bmm
 from hmm import train_hmm, viterbi
+
+
+# Đường dẫn đến dữ liệu
+DATASET_PATH = PROJECT_ROOT / "dataset" / "dataset.csv"
 
 
 # Tính các vị trí ranh giới từ
@@ -47,7 +62,7 @@ def evaluate(gold, predicted):
 
 
 # Đọc dữ liệu
-df = pd.read_csv("dataset.csv")
+df = pd.read_csv(DATASET_PATH)
 
 seeds = [42, 123, 2026]
 
@@ -69,7 +84,7 @@ for seed in seeds:
         for word in sentence.split():
             dictionary.add(word)
 
-    # Tính L
+    # Tính độ dài từ lớn nhất L
     L = max(
         (len(word.split("_")) for word in dictionary),
         default=1
