@@ -133,7 +133,7 @@ Dự án xây dựng 3 Unit Tests:
 Kết quả kiểm thử:
 
 ```text
-Ran 3 tests in 0.001s
+Ran 3 tests in 0.000s
 
 OK
 ```
@@ -187,14 +187,22 @@ Từ kết quả thực nghiệm, FMM và BMM đạt hiệu quả tốt hơn HMM
 Tại thư mục gốc của dự án, chạy lệnh:
 
 ```bash
-!PYTHONPATH=src python -m unittest discover -s tests -v
+PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
 Lệnh trên thực hiện các Unit Tests trong thư mục `tests/`.
 
 ### 8.3. Chạy thực nghiệm
 
-!PYTHONPATH=src python experiments/run_experiments.py
+Tại thư mục gốc của dự án, chạy lệnh:
+
+```bash
+PYTHONPATH=src python experiments/run_experiments.py
+```
+
+Chương trình sẽ thực hiện ba lần chia dữ liệu với các random seed khác nhau, đánh giá FMM, BMM và HMM, sau đó tính F1-score trung bình.
+
+**Lưu ý khi sử dụng Google Colab:** Thêm dấu `!` trước mỗi lệnh khi chạy trong ô code.
 
 ## 9. Hạn chế
 
