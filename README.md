@@ -157,7 +157,7 @@ Qua ba lần thực nghiệm, FMM và BMM đều đạt F1-score trung bình là
 
 Đối với FMM và BMM, kết quả F1-score ở cả ba lần chia dữ liệu đều bằng nhau. Điều này cho thấy hai phương pháp có kết quả đánh giá tổng thể tương đương nhau trên các tập kiểm tra được sử dụng. Tuy nhiên, không thể kết luận rằng hai thuật toán luôn tạo ra cùng một kết quả phân đoạn, bởi vì FMM tìm kiếm từ trái sang phải, còn BMM tìm kiếm từ phải sang trái.
 
-Ví dụ, với câu học sinh học sinh học và từ điển kiểm thử gồm các từ học, sinh, học_sinh, sinh_học:
+-Ví dụ, với câu học sinh học sinh học và từ điển kiểm thử gồm các từ học, sinh, học_sinh, sinh_học:
 
 FMM tạo kết quả: học_sinh học_sinh học.
 
@@ -167,7 +167,7 @@ Ví dụ này cho thấy cùng một câu đầu vào nhưng hai thuật toán c
 
 Đối với HMM, F1-score tăng từ 0.825243 lên 0.837838 qua ba lần thực nghiệm. Mặc dù HMM có kết quả thấp hơn FMM và BMM trong bộ dữ liệu hiện tại, kết quả này cho thấy mô hình vẫn có khả năng học được các quy luật phân đoạn từ dữ liệu huấn luyện. Hiệu quả của HMM có thể chịu ảnh hưởng bởi số lượng dữ liệu, tần suất xuất hiện của các tiếng và độ chính xác của các xác suất chuyển trạng thái, xác suất phát xạ.
 
-e. Kết luận
+-Kết luận
 
 Từ kết quả thực nghiệm, FMM và BMM đạt hiệu quả tốt hơn HMM trên bộ dữ liệu hiện tại khi xét theo F1-score trung bình. Kết quả của FMM và BMM cũng tương đối ổn định qua ba lần chia dữ liệu.
 
