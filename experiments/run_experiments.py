@@ -4,25 +4,37 @@ import sys
 from pathlib import Path
 from sklearn.model_selection import train_test_split
 
-
-# Xác định thư mục gốc của dự án
+# Xác định thư mục gốc
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-# Thêm thư mục src để Python tìm thấy các module
+# Thêm thư mục src
 SRC_PATH = PROJECT_ROOT / "src"
 sys.path.insert(0, str(SRC_PATH))
 
-# Import các thuật toán
 from fmm import fmm
 from bmm import bmm
 from hmm import train_hmm, viterbi
 
+# Đường dẫn dữ liệu
+DATA_FOLDER = PROJECT_ROOT / "dataset" / "UD_Vietnamese-VTB"
 
-# Đường dẫn đến dữ liệu
-DATASET_PATH = PROJECT_ROOT / "dataset" / "dataset.csv"
+# Đọc dữ liệu
+train_df = pd.read_csv(DATA_FOLDER / "train.csv")
+dev_df = pd.read_csv(DATA_FOLDER / "dev.csv")
+test_df = pd.read_csv(DATA_FOLDER / "test.csv")
+
+# Gộp Train và Dev để thực nghiệm 3 seed
+df = pd.concat([train_df, dev_df], ignore_index=True)
+
+# Chuẩn hóa chữ thường
+df["sentence"] = df["sentence"].str.lower()
+df["segmented"] = df["segmented"].str.lower()
+
+print("Số câu Train + Dev:", len(df))
+print("Số câu Test chính thức:", len(test_df))
 
 
-# Tính các vị trí ranh giới từ
+# Tính ranh giới từ
 def get_boundaries(segmented):
     words = segmented.split()
     boundaries = set()
@@ -36,11 +48,9 @@ def get_boundaries(segmented):
     return boundaries
 
 
-# Tính Precision, Recall và F1
+# Tính F1
 def evaluate(gold, predicted):
-    tp = 0
-    fp = 0
-    fn = 0
+    tp = fp = fn = 0
 
     for true_sentence, pred_sentence in zip(gold, predicted):
         true_boundaries = get_boundaries(true_sentence)
@@ -61,54 +71,54 @@ def evaluate(gold, predicted):
     return f1
 
 
-# Đọc dữ liệu
-df = pd.read_csv(DATASET_PATH)
-
+# Thực nghiệm với 3 seed
 seeds = [42, 123, 2026]
-
 results = []
 
 for seed in seeds:
     print("\n========== SEED", seed, "==========")
 
-    train_df, test_df = train_test_split(
+    train_part, test_part = train_test_split(
         df,
         test_size=0.2,
         random_state=seed
     )
 
-    # Tạo từ điển từ tập Train
+    # Tạo từ điển từ tập huấn luyện
     dictionary = set()
 
-    for sentence in train_df["segmented"]:
+    for sentence in train_part["segmented"]:
         for word in sentence.split():
             dictionary.add(word)
 
-    # Tính độ dài từ lớn nhất L
+    # Tìm độ dài từ lớn nhất
     L = max(
         (len(word.split("_")) for word in dictionary),
         default=1
     )
 
     # Huấn luyện HMM
-    model = train_hmm(train_df)
+    model = train_hmm(train_part)
 
-    # Dự đoán
-    gold = test_df["segmented"].tolist()
+    # Dữ liệu chuẩn
+    gold = test_part["segmented"].tolist()
 
+    # Dự đoán bằng FMM
     pred_fmm = [
         fmm(sentence, dictionary, L)
-        for sentence in test_df["sentence"]
+        for sentence in test_part["sentence"]
     ]
 
+    # Dự đoán bằng BMM
     pred_bmm = [
         bmm(sentence, dictionary, L)
-        for sentence in test_df["sentence"]
+        for sentence in test_part["sentence"]
     ]
 
+    # Dự đoán bằng HMM
     pred_hmm = [
         viterbi(sentence, model)
-        for sentence in test_df["sentence"]
+        for sentence in test_part["sentence"]
     ]
 
     # Tính F1
