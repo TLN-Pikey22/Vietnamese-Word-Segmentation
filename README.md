@@ -153,11 +153,24 @@ Kết quả F1-score:
 | 2026 | 0.855019 | 0.855019 | 0.837838 |
 | Trung bình | 0.8556 | 0.8556 | 0.8319 |
 
-FMM và BMM đạt F1-score trung bình 0.8556, trong khi HMM đạt 0.8319.
+Qua ba lần thực nghiệm, FMM và BMM đều đạt F1-score trung bình là 0.8556, cao hơn HMM với kết quả 0.8319.
 
-Kết quả cho thấy FMM và BMM có kết quả tương đương nhau trong ba lần thực nghiệm. HMM có F1-score thấp hơn trong thực nghiệm này.
+Đối với FMM và BMM, kết quả F1-score ở cả ba lần chia dữ liệu đều bằng nhau. Điều này cho thấy hai phương pháp có kết quả đánh giá tổng thể tương đương nhau trên các tập kiểm tra được sử dụng. Tuy nhiên, không thể kết luận rằng hai thuật toán luôn tạo ra cùng một kết quả phân đoạn, bởi vì FMM tìm kiếm từ trái sang phải, còn BMM tìm kiếm từ phải sang trái.
 
-Lưu ý: Kết quả ở mục này được đánh giá bằng cách so sánh ranh giới từ. Không nên so sánh trực tiếp với kết quả Tuần 3 nếu cách đánh giá hoặc cách chia dữ liệu khác nhau.
+Ví dụ, với câu học sinh học sinh học và từ điển kiểm thử gồm các từ học, sinh, học_sinh, sinh_học:
+
+FMM tạo kết quả: học_sinh học_sinh học.
+
+BMM tạo kết quả: học sinh_học sinh_học.
+
+Ví dụ này cho thấy cùng một câu đầu vào nhưng hai thuật toán có thể lựa chọn các ranh giới từ khác nhau. Việc F1-score bằng nhau trong thực nghiệm chỉ thể hiện sự tương đương về chỉ số đánh giá tổng thể, không đồng nghĩa với việc mọi câu đều có kết quả phân đoạn giống nhau.
+
+Đối với HMM, F1-score tăng từ 0.825243 lên 0.837838 qua ba lần thực nghiệm. Mặc dù HMM có kết quả thấp hơn FMM và BMM trong bộ dữ liệu hiện tại, kết quả này cho thấy mô hình vẫn có khả năng học được các quy luật phân đoạn từ dữ liệu huấn luyện. Hiệu quả của HMM có thể chịu ảnh hưởng bởi số lượng dữ liệu, tần suất xuất hiện của các tiếng và độ chính xác của các xác suất chuyển trạng thái, xác suất phát xạ.
+
+e. Kết luận
+
+Từ kết quả thực nghiệm, FMM và BMM đạt hiệu quả tốt hơn HMM trên bộ dữ liệu hiện tại khi xét theo F1-score trung bình. Kết quả của FMM và BMM cũng tương đối ổn định qua ba lần chia dữ liệu.
+
 
 ## 8. Hướng dẫn chạy chương trình
 
@@ -174,14 +187,14 @@ Lưu ý: Kết quả ở mục này được đánh giá bằng cách so sánh r
 Tại thư mục gốc của dự án, chạy lệnh:
 
 ```bash
-python -m unittest discover -s tests -v
+!PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
 Lệnh trên thực hiện các Unit Tests trong thư mục `tests/`.
 
 ### 8.3. Chạy thực nghiệm
 
-Chạy file `run_experiments.py` trong thư mục `experiments/` để thực hiện đánh giá với ba random seed và lưu kết quả.
+!PYTHONPATH=src python experiments/run_experiments.py
 
 ## 9. Hạn chế
 
