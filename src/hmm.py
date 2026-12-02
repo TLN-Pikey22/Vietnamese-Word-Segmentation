@@ -1,12 +1,12 @@
 
 import math
+import string
 from collections import Counter, defaultdict
 
 
 def train_hmm(train, alpha=1):
     states = ["B", "I"]
 
-    # Đếm trạng thái bắt đầu, chuyển trạng thái và phát xạ
     start_counts = Counter()
     transition_counts = defaultdict(Counter)
     emission_counts = defaultdict(Counter)
@@ -43,13 +43,13 @@ def train_hmm(train, alpha=1):
     transition_prob = {}
     emission_prob = {}
 
-    # Xác suất bắt đầu
     for state in states:
-        start_prob[state] = (start_counts[state] + alpha) / (
+        start_prob[state] = (
+            start_counts[state] + alpha
+        ) / (
             sum(start_counts.values()) + alpha * len(states)
         )
 
-    # Xác suất chuyển trạng thái
     for previous_state in states:
         transition_prob[previous_state] = {}
         outgoing_total = sum(transition_counts[previous_state].values())
@@ -59,7 +59,6 @@ def train_hmm(train, alpha=1):
                 transition_counts[previous_state][state] + alpha
             ) / (outgoing_total + alpha * len(states))
 
-    # Xác suất phát xạ
     for state in states:
         emission_prob[state] = {}
 
@@ -68,7 +67,7 @@ def train_hmm(train, alpha=1):
                 emission_counts[state][syllable] + alpha
             ) / (state_counts[state] + alpha * len(vocabulary))
 
-    model = {
+    return {
         "states": states,
         "vocabulary": vocabulary,
         "start_prob": start_prob,
@@ -76,14 +75,11 @@ def train_hmm(train, alpha=1):
         "emission_prob": emission_prob
     }
 
-    return model
-
 
 def viterbi(sentence, model):
     syllables = sentence.split()
-    n = len(syllables)
 
-    if n == 0:
+    if not syllables:
         return ""
 
     states = model["states"]
@@ -92,57 +88,82 @@ def viterbi(sentence, model):
     transition_prob = model["transition_prob"]
     emission_prob = model["emission_prob"]
 
-    dp = [{} for _ in range(n)]
-    backpointer = [{} for _ in range(n)]
+    punctuation = set(string.punctuation)
 
-    # Khởi tạo
-    first = syllables[0] if syllables[0] in vocabulary else "<UNK>"
+    result = []
+    segment = []
 
-    for state in states:
-        dp[0][state] = (
-            math.log(start_prob[state])
-            + math.log(emission_prob[state][first])
-        )
+    def process_segment(words):
+        if not words:
+            return ""
 
-    # Quy hoạch động
-    for i in range(1, n):
-        word = syllables[i] if syllables[i] in vocabulary else "<UNK>"
+        n = len(words)
+        dp = [{} for _ in range(n)]
+        backpointer = [{} for _ in range(n)]
+
+        first = words[0] if words[0] in vocabulary else "<UNK>"
 
         for state in states:
-            best_score = float("-inf")
-            best_previous = None
+            dp[0][state] = (
+                math.log(start_prob[state])
+                + math.log(emission_prob[state][first])
+            )
 
-            for previous_state in states:
-                score = (
-                    dp[i - 1][previous_state]
-                    + math.log(transition_prob[previous_state][state])
-                    + math.log(emission_prob[state][word])
-                )
+        for i in range(1, n):
+            word = words[i] if words[i] in vocabulary else "<UNK>"
 
-                if score > best_score:
-                    best_score = score
-                    best_previous = previous_state
+            for state in states:
+                best_score = float("-inf")
+                best_previous = None
 
-            dp[i][state] = best_score
-            backpointer[i][state] = best_previous
+                for previous_state in states:
+                    score = (
+                        dp[i - 1][previous_state]
+                        + math.log(transition_prob[previous_state][state])
+                        + math.log(emission_prob[state][word])
+                    )
 
-    # Chọn trạng thái cuối và truy vết
-    last_state = max(dp[-1], key=dp[-1].get)
-    best_path = [last_state]
+                    if score > best_score:
+                        best_score = score
+                        best_previous = previous_state
 
-    for i in range(n - 1, 0, -1):
-        last_state = backpointer[i][last_state]
-        best_path.append(last_state)
+                dp[i][state] = best_score
+                backpointer[i][state] = best_previous
 
-    best_path.reverse()
+        last_state = max(dp[-1], key=dp[-1].get)
+        best_path = [last_state]
 
-    # B ghép bằng dấu cách, I ghép bằng dấu gạch dưới
-    result = []
+        for i in range(n - 1, 0, -1):
+            last_state = backpointer[i][last_state]
+            best_path.append(last_state)
 
-    for i, syllable in enumerate(syllables):
-        if i > 0:
-            result.append(" " if best_path[i] == "B" else "_")
+        best_path.reverse()
 
-        result.append(syllable)
+        output = []
 
-    return "".join(result)
+        for i, word in enumerate(words):
+            if i > 0:
+                output.append(" " if best_path[i] == "B" else "_")
+
+            output.append(word)
+
+        return "".join(output)
+
+    for word in syllables:
+        if all(char in punctuation for char in word):
+            processed = process_segment(segment)
+
+            if processed:
+                result.append(processed)
+
+            segment = []
+            result.append(word)
+        else:
+            segment.append(word)
+
+    processed = process_segment(segment)
+
+    if processed:
+        result.append(processed)
+
+    return " ".join(result)
