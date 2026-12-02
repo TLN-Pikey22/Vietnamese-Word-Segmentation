@@ -2,22 +2,22 @@
 
 ## 1. Giới thiệu
 
-Dự án thực hiện nghiên cứu và xây dựng chương trình tách từ tiếng Việt bằng ba phương pháp:
+Dự án nghiên cứu và xây dựng chương trình tách từ tiếng Việt bằng ba phương pháp:
 
-- FMM (Forward Maximum Matching).
-- BMM (Backward Maximum Matching).
-- HMM (Hidden Markov Model) kết hợp thuật toán Viterbi.
+- **FMM (Forward Maximum Matching):** Tách từ theo hướng từ trái sang phải.
+- **BMM (Backward Maximum Matching):** Tách từ theo hướng từ phải sang trái.
+- **HMM (Hidden Markov Model):** Mô hình Markov ẩn kết hợp thuật toán Viterbi.
 
 Mục tiêu của dự án là xây dựng các thuật toán tách từ, so sánh kết quả giữa các phương pháp và đánh giá chất lượng thông qua các chỉ số Precision, Recall và F1-score.
 
-Trong quá trình thực hiện, dự án cũng tiến hành tối ưu thuật toán, xây dựng Unit Tests và đánh giá độ ổn định của mô hình qua nhiều lần chia dữ liệu Train/Test.
+Trong quá trình thực hiện, dự án tiến hành xây dựng từ điển, ước lượng xác suất cho mô hình HMM, tối ưu thuật toán, kiểm thử bằng Unit Tests và đánh giá kết quả trên dữ liệu tiếng Việt.
 
 ## 2. Công nghệ sử dụng
 
 - Ngôn ngữ lập trình: Python.
 - Môi trường thực hiện: Google Colab.
-- Thư viện: Pandas, NumPy, Matplotlib, Scikit-learn.
-- Cấu trúc dữ liệu từ điển: Hash Table (Python Set).
+- Thư viện: Pandas, NumPy, Matplotlib, Scikit-learn và các thư viện chuẩn của Python.
+- Cấu trúc tra cứu từ: Hash Table (Python Set) trong phiên bản hiện tại.
 - Kiểm thử: Python Unittest.
 
 ## 3. Cấu trúc dự án
@@ -26,7 +26,14 @@ Trong quá trình thực hiện, dự án cũng tiến hành tối ưu thuật t
 Vietnamese-Word-Segmentation/
 │
 ├── dataset/
-│   └── dataset.csv
+│   ├── dataset.csv
+│   └── UD_Vietnamese-VTB/
+│       ├── vi_vtb-ud-train.conllu
+│       ├── vi_vtb-ud-dev.conllu
+│       ├── vi_vtb-ud-test.conllu
+│       ├── train.csv
+│       ├── dev.csv
+│       └── test.csv
 │
 ├── experiments/
 │   └── run_experiments.py
@@ -47,31 +54,51 @@ Vietnamese-Word-Segmentation/
 └── README.md
 ```
 
+*Lưu ý: Cấu trúc trên cần được đối chiếu với các tệp thực tế trong repository trước khi sử dụng làm cấu trúc chính thức.*
+
 ## 4. Dữ liệu
 
-Dự án sử dụng bộ dữ liệu gồm 120 câu tiếng Việt được tự gán nhãn.
+Dự án sử dụng hai nguồn dữ liệu:
+
+### 4.1. Bộ dữ liệu tự gán nhãn
+
+Ở giai đoạn đầu, dự án sử dụng 120 câu tiếng Việt được tự gán nhãn để xây dựng và kiểm tra các thuật toán.
 
 Dữ liệu gồm hai cột:
 
 - `sentence`: Câu đầu vào, các tiếng được phân cách bằng dấu cách.
 - `segmented`: Câu đã tách từ, các tiếng thuộc cùng một từ được nối bằng dấu gạch dưới `_`.
 
-Dữ liệu được chia thành:
+### 4.2. Bộ dữ liệu UD_Vietnamese-VTB
 
-- Tập huấn luyện (Train): 80%.
-- Tập kiểm tra (Test): 20%.
+Ở giai đoạn tiếp theo, dự án sử dụng bộ dữ liệu UD_Vietnamese-VTB để mở rộng dữ liệu và đánh giá các phương pháp trên nguồn dữ liệu được gán nhãn.
 
-Đối với thực nghiệm ở Tuần 4, việc chia dữ liệu được thực hiện với ba giá trị random seed khác nhau: 42, 123 và 2026.
+Dữ liệu sau khi chuyển đổi và loại bỏ các câu trùng lặp giữa các tập có số lượng:
+
+| Tập dữ liệu | Số câu |
+|---|---:|
+| Train | 1400 |
+| Dev | 1121 |
+| Test | 793 |
+| Tổng cộng | 3314 |
+
+Dữ liệu được chuyển đổi về định dạng CSV với hai cột `sentence` và `segmented`.
+
+Trong thực nghiệm Tuần 5, Train và Dev được kết hợp để phục vụ quá trình chia dữ liệu và huấn luyện. Tập Test chính thức được giữ riêng để thực hiện đánh giá bổ sung.
 
 ## 5. Các phương pháp
 
 ### 5.1. FMM (Forward Maximum Matching)
 
-Duyệt câu từ trái sang phải. Tại mỗi vị trí, thuật toán chọn chuỗi tiếng dài nhất có trong từ điển. Nếu không tìm thấy từ phù hợp, thuật toán giữ nguyên tiếng hiện tại.
+Duyệt câu từ trái sang phải. Tại mỗi vị trí, thuật toán chọn chuỗi tiếng dài nhất có trong từ điển.
+
+Nếu không tìm thấy từ phù hợp, thuật toán giữ nguyên tiếng hiện tại.
 
 ### 5.2. BMM (Backward Maximum Matching)
 
-Duyệt câu từ phải sang trái. Tại mỗi vị trí, thuật toán chọn chuỗi tiếng dài nhất có trong từ điển. Kết quả được ghép lại theo đúng thứ tự ban đầu của câu.
+Duyệt câu từ phải sang trái. Tại mỗi vị trí, thuật toán chọn chuỗi tiếng dài nhất có trong từ điển.
+
+Sau khi hoàn thành, kết quả được ghép lại theo đúng thứ tự ban đầu của câu.
 
 ### 5.3. HMM kết hợp Viterbi
 
@@ -82,7 +109,9 @@ Sử dụng mô hình Markov ẩn với hai trạng thái:
 
 Các xác suất khởi đầu, chuyển trạng thái và phát xạ được ước lượng từ dữ liệu huấn luyện.
 
-Mô hình sử dụng làm trơn Laplace và log xác suất để hạn chế hiện tượng xác suất bằng 0, sau đó áp dụng thuật toán Viterbi để tìm chuỗi trạng thái có xác suất cao nhất.
+Mô hình sử dụng làm trơn Laplace để hạn chế xác suất bằng 0, bổ sung trạng thái `<UNK>` để xử lý các tiếng chưa xuất hiện trong tập huấn luyện và sử dụng log xác suất trong quá trình tính toán.
+
+Sau đó, thuật toán Viterbi được áp dụng để tìm chuỗi trạng thái có xác suất cao nhất.
 
 ## 6. Kết quả thực nghiệm Tuần 3
 
@@ -99,7 +128,7 @@ Kết quả đánh giá trên tập Test:
 
 HMM ban đầu đạt F1-score cao nhất (0.6929) trong các phương pháp và biến thể được thử nghiệm ở Tuần 3.
 
-## 7. Tối ưu thuật toán Tuần 4
+## 7. Tối ưu thuật toán và thực nghiệm Tuần 4
 
 ### 7.1. Tối ưu độ dài tìm kiếm L
 
@@ -120,7 +149,7 @@ Thực hiện đo thời gian với 24 câu kiểm tra, lặp lại 1000 lần.
 
 Kết quả cho thấy việc giới hạn độ dài tìm kiếm L giúp giảm đáng kể thời gian thực thi của cả FMM và BMM.
 
-Lưu ý: Thời gian thực thi có thể thay đổi tùy thuộc vào môi trường và cấu hình máy tính.
+Thời gian thực thi có thể thay đổi tùy thuộc vào môi trường và cấu hình máy tính.
 
 ### 7.3. Kiểm thử Unit Tests
 
@@ -155,34 +184,92 @@ Kết quả F1-score:
 
 Qua ba lần thực nghiệm, FMM và BMM đều đạt F1-score trung bình là 0.8556, cao hơn HMM với kết quả 0.8319.
 
-Đối với FMM và BMM, kết quả F1-score ở cả ba lần chia dữ liệu đều bằng nhau. Điều này cho thấy hai phương pháp có kết quả đánh giá tổng thể tương đương nhau trên các tập kiểm tra được sử dụng. Tuy nhiên, không thể kết luận rằng hai thuật toán luôn tạo ra cùng một kết quả phân đoạn, bởi vì FMM tìm kiếm từ trái sang phải, còn BMM tìm kiếm từ phải sang trái.
+FMM và BMM có kết quả F1-score bằng nhau trong ba lần thực nghiệm. Tuy nhiên, điều này không có nghĩa hai thuật toán luôn tạo ra cùng kết quả phân đoạn.
 
--Ví dụ, với câu học sinh học sinh học và từ điển kiểm thử gồm các từ học, sinh, học_sinh, sinh_học:
+Ví dụ, với câu `"học sinh học sinh học"` và từ điển kiểm thử gồm các từ `học`, `sinh`, `học_sinh`, `sinh_học`:
 
-FMM tạo kết quả: học_sinh học_sinh học.
+- FMM: `học_sinh học_sinh học`.
+- BMM: `học sinh_học sinh_học`.
 
-BMM tạo kết quả: học sinh_học sinh_học.
+Ví dụ cho thấy cùng một câu đầu vào nhưng hai thuật toán có thể lựa chọn các ranh giới từ khác nhau.
 
-Ví dụ này cho thấy cùng một câu đầu vào nhưng hai thuật toán có thể lựa chọn các ranh giới từ khác nhau. Việc F1-score bằng nhau trong thực nghiệm chỉ thể hiện sự tương đương về chỉ số đánh giá tổng thể, không đồng nghĩa với việc mọi câu đều có kết quả phân đoạn giống nhau.
+## 8. Thực nghiệm với UD_Vietnamese-VTB - Tuần 5
 
-Đối với HMM, F1-score tăng từ 0.825243 lên 0.837838 qua ba lần thực nghiệm. Mặc dù HMM có kết quả thấp hơn FMM và BMM trong bộ dữ liệu hiện tại, kết quả này cho thấy mô hình vẫn có khả năng học được các quy luật phân đoạn từ dữ liệu huấn luyện. Hiệu quả của HMM có thể chịu ảnh hưởng bởi số lượng dữ liệu, tần suất xuất hiện của các tiếng và độ chính xác của các xác suất chuyển trạng thái, xác suất phát xạ.
+### 8.1. Mục tiêu
 
--Kết luận
+Mở rộng dữ liệu thực nghiệm bằng bộ dữ liệu UD_Vietnamese-VTB, đánh giá FMM, BMM và HMM qua ba random seed, đồng thời phân tích các lỗi phân đoạn và thống kê những tiếng chưa xuất hiện trong dữ liệu huấn luyện.
 
-Từ kết quả thực nghiệm, FMM và BMM đạt hiệu quả tốt hơn HMM trên bộ dữ liệu hiện tại khi xét theo F1-score trung bình. Kết quả của FMM và BMM cũng tương đối ổn định qua ba lần chia dữ liệu.
+### 8.2. Kết quả với ba random seed
 
+Train và Dev được kết hợp, sau đó chia thành các tập huấn luyện và kiểm tra theo tỷ lệ 80/20 với ba random seed.
 
-## 8. Hướng dẫn chạy chương trình
+Kết quả F1-score:
 
-### 8.1. Thực hiện trên Google Colab
+| Random seed | FMM | BMM | HMM |
+|---|---:|---:|---:|
+| 42 | 0.9646 | 0.9643 | 0.9154 |
+| 123 | 0.9657 | 0.9655 | 0.9189 |
+| 2026 | 0.9653 | 0.9651 | 0.9142 |
+| Trung bình | 0.9652 | 0.9650 | 0.9162 |
+
+FMM và BMM đạt kết quả F1-score trung bình lần lượt là 0.9652 và 0.9650. HMM đạt 0.9162.
+
+Trong bộ dữ liệu và thiết lập thực nghiệm này, FMM và BMM có kết quả F1-score cao hơn HMM.
+
+### 8.3. Thống kê tiếng chưa xuất hiện
+
+Khi đối chiếu tập Test chính thức với dữ liệu Train và Dev:
+
+| Nội dung | Kết quả |
+|---|---:|
+| Tổng số lượt tiếng trong Test | 13.801 |
+| Số lượt tiếng chưa xuất hiện trong Train + Dev | 298 |
+| Số loại tiếng chưa xuất hiện | 232 |
+| Tỷ lệ lượt tiếng chưa xuất hiện | 2,16% |
+
+Trong đó, 298 là số lượt xuất hiện của các tiếng chưa có trong dữ liệu huấn luyện, còn 232 là số loại tiếng khác nhau.
+
+### 8.4. Đánh giá trên tập Test chính thức
+
+Tập Test chính thức gồm 793 câu, được giữ riêng và không sử dụng trong ba lần chia dữ liệu ở mục 8.2.
+
+Kết quả đối chiếu chính xác toàn bộ câu dự đoán với câu tham chiếu:
+
+| Thuật toán | Số câu dự đoán sai | Số câu khớp hoàn toàn |
+|---|---:|---:|
+| FMM | 445 | 348 |
+| BMM | 441 | 352 |
+| HMM | 641 | 152 |
+
+Đây là kết quả so khớp toàn bộ câu, không phải chỉ số F1-score theo ranh giới từ. Vì vậy, không nên so sánh trực tiếp các số liệu này với bảng F1-score ở mục 8.2.
+
+### 8.5. Phân tích lỗi
+
+Dự án lưu các câu dự đoán sai của từng phương pháp thành các tệp CSV riêng để phục vụ phân tích:
+
+- `fmm_errors.csv`: Các câu FMM dự đoán sai.
+- `bmm_errors.csv`: Các câu BMM dự đoán sai.
+- `hmm_errors.csv`: Các câu HMM dự đoán sai.
+
+Các lỗi được xem xét theo những dạng chính:
+
+- Tách một từ đúng thành nhiều từ nhỏ hơn (tách quá mức).
+- Ghép nhiều từ đúng thành một từ (ghép quá mức).
+- Vừa tách quá mức vừa ghép quá mức trong cùng một câu.
+
+Việc phân tích lỗi giúp xác định những trường hợp các thuật toán còn gặp khó khăn và là cơ sở để đề xuất hướng cải thiện.
+
+## 9. Hướng dẫn chạy chương trình
+
+### 9.1. Thực hiện trên Google Colab
 
 1. Truy cập Google Colab: https://colab.research.google.com/
 2. Tải notebook trong thư mục `notebooks/` lên Google Colab.
-3. Đảm bảo file dữ liệu `dataset.csv` được đặt đúng đường dẫn mà notebook sử dụng.
+3. Đảm bảo dữ liệu được đặt đúng đường dẫn mà notebook sử dụng.
 4. Chạy lần lượt các ô lệnh từ trên xuống dưới.
-5. Theo dõi kết quả đánh giá và bảng so sánh các mô hình.
+5. Theo dõi kết quả phân đoạn và đánh giá mô hình.
 
-### 8.2. Kiểm thử các module Python
+### 9.2. Kiểm thử các module Python
 
 Tại thư mục gốc của dự án, chạy lệnh:
 
@@ -192,7 +279,7 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 
 Lệnh trên thực hiện các Unit Tests trong thư mục `tests/`.
 
-### 8.3. Chạy thực nghiệm
+### 9.3. Chạy thực nghiệm
 
 Tại thư mục gốc của dự án, chạy lệnh:
 
@@ -200,22 +287,30 @@ Tại thư mục gốc của dự án, chạy lệnh:
 PYTHONPATH=src python experiments/run_experiments.py
 ```
 
-Chương trình sẽ thực hiện ba lần chia dữ liệu với các random seed khác nhau, đánh giá FMM, BMM và HMM, sau đó tính F1-score trung bình.
+Chương trình thực hiện thực nghiệm với ba random seed, đánh giá FMM, BMM và HMM, sau đó tính F1-score trung bình.
 
-**Lưu ý khi sử dụng Google Colab:** Thêm dấu `!` trước mỗi lệnh khi chạy trong ô code.
+**Lưu ý:** Các lệnh trên là lệnh chạy từ môi trường Python có cấu trúc thư mục phù hợp. Khi chạy trong Google Colab, thêm dấu `!` trước lệnh shell.
 
-## 9. Hạn chế
+## 10. Hạn chế
 
-- Bộ dữ liệu hiện tại còn nhỏ, chỉ gồm 120 câu tiếng Việt.
-- Dữ liệu được tự gán nhãn nên cần được kiểm tra và mở rộng thêm.
-- Một số tiếng chưa xuất hiện trong tập huấn luyện có thể ảnh hưởng đến kết quả HMM.
-- Các thuật toán FMM và BMM phụ thuộc nhiều vào chất lượng và độ bao phủ của từ điển.
+- Chất lượng kết quả phụ thuộc vào dữ liệu huấn luyện, cách xây dựng từ điển và cách gán nhãn.
+- FMM và BMM phụ thuộc nhiều vào độ bao phủ của từ điển.
+- HMM có thể gặp khó khăn với các tiếng chưa xuất hiện hoặc có tần suất thấp trong tập huấn luyện.
+- Các phương pháp hiện tại chưa khai thác đầy đủ ngữ cảnh và đặc trưng ngôn ngữ phức tạp.
 - Kết quả thực nghiệm có thể thay đổi tùy thuộc vào cách chia dữ liệu và phương pháp đánh giá.
 
-## 10. Hướng phát triển
+## 11. Hướng phát triển
 
-- Mở rộng bộ dữ liệu huấn luyện và kiểm tra.
-- Nghiên cứu và thử nghiệm cấu trúc Trie để tối ưu quá trình tra cứu từ.
+- Mở rộng và cải thiện chất lượng dữ liệu huấn luyện.
+- Nghiên cứu cấu trúc Trie để tối ưu quá trình tra cứu từ.
 - Cải thiện khả năng xử lý các tiếng chưa xuất hiện trong tập huấn luyện.
 - Thử nghiệm các mô hình tách từ nâng cao hơn.
-- Tiếp tục tối ưu hiệu năng và đánh giá mô hình trên bộ dữ liệu lớn hơn.
+- Tiếp tục tối ưu hiệu năng và đánh giá mô hình trên các bộ dữ liệu lớn hơn.
+
+## 12. Kết luận
+
+Dự án đã xây dựng và thử nghiệm ba phương pháp tách từ tiếng Việt gồm FMM, BMM và HMM kết hợp Viterbi.
+
+Qua các giai đoạn thực nghiệm, dự án đã từng bước cải thiện thuật toán, bổ sung dữ liệu, xây dựng Unit Tests và đánh giá kết quả trên nhiều lần chia dữ liệu.
+
+Kết quả trên UD_Vietnamese-VTB cho thấy FMM và BMM đạt F1-score trung bình cao hơn HMM trong thiết lập thực nghiệm hiện tại. Tuy nhiên, mỗi phương pháp có đặc điểm và hạn chế riêng, là cơ sở để tiếp tục nghiên cứu và cải thiện chất lượng tách từ tiếng Việt.
