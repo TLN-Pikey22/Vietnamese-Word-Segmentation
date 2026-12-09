@@ -215,9 +215,9 @@ Kết quả F1-score:
 | 42 | 0.9646 | 0.9643 | 0.9154 |
 | 123 | 0.9657 | 0.9655 | 0.9189 |
 | 2026 | 0.9653 | 0.9651 | 0.9142 |
-| Trung bình | 0.9652 | 0.9650 | 0.9162 |
+| Trung bình | 0.9652 | 0.9650 | 0.9193 |
 
-FMM và BMM đạt kết quả F1-score trung bình lần lượt là 0.9652 và 0.9650. HMM đạt 0.9162.
+FMM và BMM đạt kết quả F1-score trung bình lần lượt là 0.9652 và 0.9650. HMM đạt 0.9193.
 
 Trong bộ dữ liệu và thiết lập thực nghiệm này, FMM và BMM có kết quả F1-score cao hơn HMM.
 
