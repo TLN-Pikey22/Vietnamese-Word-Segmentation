@@ -4,16 +4,31 @@ import string
 from collections import Counter, defaultdict
 
 
-def train_hmm(train, alpha=1):
+def train_hmm(train, alpha=1, min_count=2):
     states = ["B", "I"]
 
     start_counts = Counter()
     transition_counts = defaultdict(Counter)
     emission_counts = defaultdict(Counter)
     state_counts = Counter()
-    vocabulary = set()
+    syllable_counts = Counter()
 
-    for sentence, segmented in zip(train["sentence"], train["segmented"]):
+    # Dem so lan xuat hien cua cac tieng
+    for sentence in train["sentence"]:
+        syllable_counts.update(sentence.split())
+
+    # Chi giu cac tieng xuat hien tu min_count lan
+    vocabulary = {
+        syllable
+        for syllable, count in syllable_counts.items()
+        if count >= min_count
+    }
+    vocabulary.add("<UNK>")
+
+    # Thong ke xac suat
+    for sentence, segmented in zip(
+        train["sentence"], train["segmented"]
+    ):
         syllables = sentence.split()
         labels = []
 
@@ -22,22 +37,24 @@ def train_hmm(train, alpha=1):
             labels.extend(["B"] + ["I"] * (len(parts) - 1))
 
         if len(syllables) != len(labels):
-            raise ValueError("Số tiếng và số nhãn không khớp!")
+            raise ValueError("So tieng va so nhan khong khop!")
 
         if not labels:
             continue
 
         start_counts[labels[0]] += 1
 
-        for i, (syllable, state) in enumerate(zip(syllables, labels)):
-            vocabulary.add(syllable)
+        for i, (syllable, state) in enumerate(
+            zip(syllables, labels)
+        ):
+            if syllable not in vocabulary:
+                syllable = "<UNK>"
+
             emission_counts[state][syllable] += 1
             state_counts[state] += 1
 
             if i > 0:
                 transition_counts[labels[i - 1]][state] += 1
-
-    vocabulary.add("<UNK>")
 
     start_prob = {}
     transition_prob = {}
@@ -52,12 +69,16 @@ def train_hmm(train, alpha=1):
 
     for previous_state in states:
         transition_prob[previous_state] = {}
-        outgoing_total = sum(transition_counts[previous_state].values())
+        outgoing_total = sum(
+            transition_counts[previous_state].values()
+        )
 
         for state in states:
             transition_prob[previous_state][state] = (
                 transition_counts[previous_state][state] + alpha
-            ) / (outgoing_total + alpha * len(states))
+            ) / (
+                outgoing_total + alpha * len(states)
+            )
 
     for state in states:
         emission_prob[state] = {}
@@ -65,7 +86,9 @@ def train_hmm(train, alpha=1):
         for syllable in vocabulary:
             emission_prob[state][syllable] = (
                 emission_counts[state][syllable] + alpha
-            ) / (state_counts[state] + alpha * len(vocabulary))
+            ) / (
+                state_counts[state] + alpha * len(vocabulary)
+            )
 
     return {
         "states": states,
@@ -87,7 +110,6 @@ def viterbi(sentence, model):
     start_prob = model["start_prob"]
     transition_prob = model["transition_prob"]
     emission_prob = model["emission_prob"]
-
     punctuation = set(string.punctuation)
 
     result = []
@@ -143,7 +165,9 @@ def viterbi(sentence, model):
 
         for i, word in enumerate(words):
             if i > 0:
-                output.append(" " if best_path[i] == "B" else "_")
+                output.append(
+                    " " if best_path[i] == "B" else "_"
+                )
 
             output.append(word)
 
