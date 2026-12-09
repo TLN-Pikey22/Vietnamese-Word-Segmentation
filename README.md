@@ -57,7 +57,6 @@ Vietnamese-Word-Segmentation/
 │   └── test_viterbi.py
 │
 ├── README.md
-└── requirements.txt
 ```
 
 *Lưu ý: Cấu trúc trên là cấu trúc tham khảo. Cần đối chiếu với các tệp thực tế trong repository trước khi sử dụng làm cấu trúc chính thức.*
