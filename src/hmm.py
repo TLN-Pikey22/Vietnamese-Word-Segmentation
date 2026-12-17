@@ -17,11 +17,12 @@ def train_hmm(train, alpha=1, min_count=2):
     for sentence in train["sentence"]:
         syllable_counts.update(sentence.split())
 
-    # Chi giu cac tieng xuat hien tu min_count lan
+    # Chi giu cac tieng xuat hien tu min_count lan (None: giu tat ca)
+    # min_count=None: giữ mọi tiếng đã gặp trong tập huấn luyện
     vocabulary = {
         syllable
         for syllable, count in syllable_counts.items()
-        if count >= min_count
+        if min_count is None or count >= min_count
     }
     vocabulary.add("<UNK>")
 

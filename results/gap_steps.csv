@@ -1,0 +1,6 @@
+﻿Bước thay đổi,F1 của HMM,Tiếng chưa gặp (%)
+"0. Thiết lập Tuần 5: chia ngẫu nhiên, ranh giới, không gom tiếng hiếm",0.9192539730896804,2.355819864467011
+1. Gom tiếng hiếm (< 2 lần) vào UNK,0.9223002219362231,2.355819864467011
+2. Đổi sang Test chính thức (độ đo ranh giới),0.9271255060728745,2.159263821462213
+3. Đổi sang độ đo mức từ,0.8172657037285859,2.159263821462213
+4. Giữ chữ hoa/thường (thiết lập Tuần 6),0.8082087661515075,2.159263821462213
