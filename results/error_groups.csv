@@ -1,0 +1,11 @@
+﻿Tập,Nhóm,Số câu,Tỷ lệ (%)
+50 câu,OOV,7,14.0
+50 câu,Tên riêng,13,26.0
+50 câu,Từ láy,12,24.0
+50 câu,Số và dấu câu,3,6.0
+50 câu,Khác,23,46.0
+Toàn bộ câu sai,OOV,115,17.94
+Toàn bộ câu sai,Tên riêng,158,24.65
+Toàn bộ câu sai,Từ láy,119,18.56
+Toàn bộ câu sai,Số và dấu câu,18,2.81
+Toàn bộ câu sai,Khác,327,51.01

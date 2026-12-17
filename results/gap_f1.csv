@@ -1,0 +1,13 @@
+﻿Thiết lập,Độ đo,Mô hình,F1
+"Chia ngẫu nhiên 80/20, trung bình 3 seed",ranh giới,FMM,0.9651881079635792
+Test chính thức,ranh giới,FMM,0.9633770066627912
+"Chia ngẫu nhiên 80/20, trung bình 3 seed",ranh giới,BMM,0.9649673175202839
+Test chính thức,ranh giới,BMM,0.9642713410544203
+"Chia ngẫu nhiên 80/20, trung bình 3 seed",ranh giới,HMM,0.9223002219362231
+Test chính thức,ranh giới,HMM,0.9271255060728745
+"Chia ngẫu nhiên 80/20, trung bình 3 seed",từ,FMM,0.9062715142905061
+Test chính thức,từ,FMM,0.9030022130360349
+"Chia ngẫu nhiên 80/20, trung bình 3 seed",từ,BMM,0.9058532520865158
+Test chính thức,từ,BMM,0.9046724289114368
+"Chia ngẫu nhiên 80/20, trung bình 3 seed",từ,HMM,0.8045600726782326
+Test chính thức,từ,HMM,0.8172657037285859
