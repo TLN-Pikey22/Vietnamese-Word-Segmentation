@@ -1,0 +1,40 @@
+﻿Mô hình,Loại,Từ,Số lần
+FMM,Từ chuẩn bị tách,khủng_bố,29
+FMM,Từ chuẩn bị tách,địa_đạo,14
+FMM,Từ chuẩn bị tách,hàng_xóm,7
+FMM,Từ chuẩn bị tách,cửu_vạn,6
+FMM,Từ chuẩn bị tách,lạng_sơn,6
+FMM,Từ chuẩn bị tách,nghi_ngờ,6
+FMM,Từ chuẩn bị tách,bì_thư,6
+FMM,Từ chuẩn bị tách,nông_sản,4
+FMM,Từ dự đoán không có trong chuẩn,cô_gái,13
+FMM,Từ dự đoán không có trong chuẩn,nhà_hàng,7
+FMM,Từ dự đoán không có trong chuẩn,xảy_ra,4
+FMM,Từ dự đoán không có trong chuẩn,nhất_là,4
+FMM,Từ dự đoán không có trong chuẩn,anh_ta,3
+BMM,Từ chuẩn bị tách,khủng_bố,29
+BMM,Từ chuẩn bị tách,địa_đạo,14
+BMM,Từ chuẩn bị tách,cửu_vạn,6
+BMM,Từ chuẩn bị tách,lạng_sơn,6
+BMM,Từ chuẩn bị tách,nghi_ngờ,6
+BMM,Từ chuẩn bị tách,bì_thư,6
+BMM,Từ chuẩn bị tách,nông_sản,4
+BMM,Từ chuẩn bị tách,biên_giới,4
+BMM,Từ dự đoán không có trong chuẩn,cô_gái,13
+BMM,Từ dự đoán không có trong chuẩn,nhất_là,5
+BMM,Từ dự đoán không có trong chuẩn,xảy_ra,4
+BMM,Từ dự đoán không có trong chuẩn,anh_ta,3
+BMM,Từ dự đoán không có trong chuẩn,ông_ta,3
+HMM,Từ chuẩn bị tách,khủng_bố,29
+HMM,Từ chuẩn bị tách,vợ_chồng,13
+HMM,Từ chuẩn bị tách,tất_cả,10
+HMM,Từ chuẩn bị tách,như_vậy,10
+HMM,Từ chuẩn bị tách,địa_chỉ,7
+HMM,Từ chuẩn bị tách,một_số,7
+HMM,Từ chuẩn bị tách,hàng_xóm,7
+HMM,Từ chuẩn bị tách,cửu_vạn,6
+HMM,Từ dự đoán không có trong chuẩn,ông_chương,75
+HMM,Từ dự đoán không có trong chuẩn,cô_gái,12
+HMM,Từ dự đoán không có trong chuẩn,bà_loan,11
+HMM,Từ dự đoán không có trong chuẩn,và_kim,5
+HMM,Từ dự đoán không có trong chuẩn,đang_học,4

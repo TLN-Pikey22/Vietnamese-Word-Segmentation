@@ -380,6 +380,49 @@ def table_errors(sample_size=50, seed=42):
     print(", ".join(redup), f"({len(redup)} từ)")
 
 
+def table_errors_models(examples=3):
+    """Lỗi tách quá mức / ghép quá mức của FMM, BMM, HMM trên toàn bộ Test."""
+    from collections import Counter
+    raw = load_vtb()
+    low = {k: lower(v) for k, v in raw.items()}
+    _, weight = choose_weight(raw)
+    preds, _ = final_predictions(raw, low, weight)
+    gold = low["test"]["segmented"].tolist()
+    rows, ex_rows, top_rows = [], [], []
+    for name in ["FMM", "BMM", "HMM"]:
+        pred = [p.lower() for p in preds[name]]
+        wrong = [i for i, (g, p) in enumerate(zip(gold, pred))
+                 if " ".join(g.split()) != " ".join(p.split())]
+        split_n = merge_n = both_n = miss_t = extra_t = 0
+        over_split, over_merge = Counter(), Counter()
+        for i in wrong:
+            miss, extra = boundary_errors(gold[i], pred[i])
+            # thừa ranh giới = tách quá mức; thiếu ranh giới = ghép quá mức
+            split_n += extra > 0
+            merge_n += miss > 0
+            both_n += extra > 0 and miss > 0
+            miss_t += miss
+            extra_t += extra
+            pw = set(pred[i].split())
+            gw = set(gold[i].split())
+            over_split.update(w for w in gw - pw if "_" in w)
+            over_merge.update(w for w in pw - gw if "_" in w)
+        rows.append({"Mô hình": name, "Câu sai": len(wrong),
+                     "Câu có ranh giới thừa (tách quá mức)": split_n,
+                     "Câu có ranh giới thiếu (ghép quá mức)": merge_n,
+                     "Câu có cả hai": both_n,
+                     "Ranh giới thừa": extra_t, "Ranh giới thiếu": miss_t})
+        for w, c in over_split.most_common(8):
+            top_rows.append({"Mô hình": name, "Loại": "Từ chuẩn bị tách", "Từ": w, "Số lần": c})
+        for w, c in over_merge.most_common(5):
+            top_rows.append({"Mô hình": name, "Loại": "Từ dự đoán không có trong chuẩn", "Từ": w, "Số lần": c})
+        for i in wrong[:examples]:
+            ex_rows.append({"Mô hình": name, "Chuẩn": gold[i], "Dự đoán": pred[i]})
+    save(pd.DataFrame(rows), "error_models")
+    save(pd.DataFrame(top_rows), "error_models_top")
+    save(pd.DataFrame(ex_rows), "error_models_examples")
+
+
 # -------------------------------------------------------------- gap
 def mean_over_seeds(frame, hmm_kwargs, level):
     """F1 trung bình trên ba lần chia ngẫu nhiên 80/20 của Train+Dev."""
@@ -449,7 +492,7 @@ def table_gap():
 TABLES = {"pilot": table_pilot, "timing": table_timing,
           "vtb-seeds": table_vtb_seeds, "test": table_test, "oov": table_oov,
           "weights": table_weights, "categories": table_categories,
-          "errors": table_errors, "gap": table_gap}
+          "errors": table_errors, "errors-models": table_errors_models, "gap": table_gap}
 
 
 if __name__ == "__main__":
