@@ -1,0 +1,10 @@
+﻿Mô hình,Chuẩn,Dự đoán
+FMM,"thanh bắt_chuyện với hùng và nói : "" tôi trông ông quen_quen ? "" .","thanh bắt_chuyện với hùng và nói : "" tôi trông ông quen quen ? "" ."
+FMM,"có_lẽ vì lịch_sự hùng cũng nói : "" tôi cũng thấy hình_như gặp ông ở đâu "" .","có_lẽ vì lịch sự hùng cũng nói : "" tôi cũng thấy hình_như gặp ông ở đâu "" ."
+FMM,"có_lẽ đã thấy đủ , bà loan xách túi đi ra với cả ban_nhạc trong lòng .","có_lẽ đã thấy đủ , bà loan xách túi đi ra với cả ban nhạc trong lòng ."
+BMM,"thanh bắt_chuyện với hùng và nói : "" tôi trông ông quen_quen ? "" .","thanh bắt_chuyện với hùng và nói : "" tôi trông ông quen quen ? "" ."
+BMM,"có_lẽ vì lịch_sự hùng cũng nói : "" tôi cũng thấy hình_như gặp ông ở đâu "" .","có_lẽ vì lịch sự hùng cũng nói : "" tôi cũng thấy hình_như gặp ông ở đâu "" ."
+BMM,"có_lẽ đã thấy đủ , bà loan xách túi đi ra với cả ban_nhạc trong lòng .","có_lẽ đã thấy đủ , bà loan xách túi đi ra với cả ban nhạc trong lòng ."
+HMM,"thanh bắt_chuyện với hùng và nói : "" tôi trông ông quen_quen ? "" .","thanh bắt_chuyện với hùng và nói : "" tôi trông ông quen quen ? "" ."
+HMM,"hùng giật_mình : "" sao tôi không biết ông nhỉ ? "" .","hùng giật mình : "" sao_tôi không biết ông nhỉ ? "" ."
+HMM,"nói rồi thanh giở danh_sách lớp đọc vanh_vách tên_tuổi , địa_chỉ , điện_thoại của hùng .","nói rồi thanh giở danh_sách lớp đọc vanh vách tên tuổi , địa chỉ , điện_thoại của hùng ."

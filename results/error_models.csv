@@ -1,0 +1,4 @@
+﻿Mô hình,Câu sai,Câu có ranh giới thừa (tách quá mức),Câu có ranh giới thiếu (ghép quá mức),Câu có cả hai,Ranh giới thừa,Ranh giới thiếu
+FMM,445,418,81,54,734,85
+BMM,441,413,72,44,724,75
+HMM,641,514,420,293,1024,642
